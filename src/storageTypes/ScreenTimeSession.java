@@ -1,0 +1,103 @@
+package storageTypes;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Iterator;
+
+// Stores many different time entries with some helper functions
+public class ScreenTimeSession implements Iterable<TimeEntry> {
+    private ArrayList<TimeEntry> data;
+    private double startTime;
+    public ScreenTimeSession() {
+        data = new ArrayList<>();
+    }
+    public ScreenTimeSession(TimeEntry... dataArray) {
+        data = new ArrayList<>();
+        data.addAll(Arrays.asList(dataArray));
+    }
+    public ScreenTimeSession(ArrayList<TimeEntry> data) {
+        this.data = data;
+    }
+
+    public void setStartTime(double startTime) {
+        this.startTime = startTime;
+    }
+
+    public double getStartTime() {
+        return startTime;
+    }
+
+    public void addEntry(TimeEntry entry) {
+        data.add(entry);
+    }
+    public void addEntry(TimeEntry... entries) {
+        data.addAll(Arrays.asList(entries));
+    }
+
+    // Returns a new screen time object by only including all
+    // the objects of a certain type
+    public ScreenTimeSession getAllEntriesOfType(EntryType type) {
+        ScreenTimeSession typedData = new ScreenTimeSession();
+        for (TimeEntry entry : data) {
+            if (entry.getType() == type) {
+                typedData.addEntry(entry);
+            }
+        }
+        return typedData;
+    }
+
+    // Returns a new screen time object by only including all
+    // the objects of a certain category
+    public ScreenTimeSession getAllEntriesOfCategory(EntryCategory category) {
+        ScreenTimeSession categorizedData = new ScreenTimeSession();
+        for (TimeEntry entry : data) {
+            if (EntryCategory.toCategory(entry.getType()) == category) {
+                categorizedData.addEntry(entry);
+            }
+        }
+        return categorizedData;
+    }
+
+    // Returns the amound of time of each entry of same type
+    public double getTimeInType(EntryType type) {
+        ScreenTimeSession typedData = getAllEntriesOfType(type);
+        double cumulativeTime = 0;
+        for (TimeEntry entry : typedData) {
+            cumulativeTime += entry.getTime();
+        }
+        return cumulativeTime;
+    }
+    // Returns the amound of time of each entry of same category
+    public double getTimeInCategory(EntryCategory category) {
+        ScreenTimeSession categorizedData = getAllEntriesOfCategory(category);
+        double cumulativeTime = 0;
+        for (TimeEntry entry : categorizedData) {
+            cumulativeTime += entry.getTime();
+        }
+        return cumulativeTime;
+    }
+    public double getAllTime() {
+        double cumulativeTime = 0;
+        for (TimeEntry entry : this) {
+            cumulativeTime += entry.getTime();
+        }
+        return cumulativeTime;
+    }
+
+
+    // Allows for direct use of this class in an enhanced for-loop
+    @Override
+    public Iterator<TimeEntry> iterator() {
+        return data.iterator();
+    }
+
+    @Override
+    public String toString() {
+        String output = "Session of length " + getAllTime() + ", Entries listed below:\n";
+        for (TimeEntry entry : this) {
+            output += (entry + "\n");
+        }
+        output += ("End session");
+        return output;
+    }
+}

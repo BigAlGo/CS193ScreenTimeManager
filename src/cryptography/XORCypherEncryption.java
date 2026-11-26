@@ -50,6 +50,5 @@ public class XORCypherEncryption implements EncryptionType{
         if (key == null || text == null || key.isEmpty()) {
             throw new IllegalArgumentException("Error with encrypt string XOR");
         }
-
     }
 }
