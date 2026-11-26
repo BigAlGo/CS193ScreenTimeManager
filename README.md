@@ -1,2 +1,37 @@
-# CS193ScreenTimeManager
+# CS193 Final Project : Screen Time Manager
 
+This project will help people manage their screen time.
+
+Many students, especially people with ADHD (like me), have trouble keeping to a consistent schedule that works for them. This app solves that by allowing users to customize how this works for them, like constantly reminding them of what they should be doing, or just a tool to look back at their week and see how productive they were and they spent most of their time.
+
+### How it works
+
+Every time that they sit down at their computer, the program will automatically create a new screen time session file. This file is stored locally but is encrypted with a Base 64 XOR Cipher so they can't change it easily. This file will hold what they have done and for how long by reading the current process.
+
+There will be a minimalistic GUI with options for debugging and reading graphs of what has been recorded by the software, including trend lines.
+
+### Tech stack
+Uses Google's Gson, a json file encoder and decoder
+
+### How to run
+Simply run the .jar file under the releases tab in Github.
+
+### RoadMap
+- [X] JSON storage of data
+- [X] Encryption of local data
+  - [ ] ~~Full AES implementation~~
+  - [X] Base 64 XOR encryption
+- [ ] Process detection
+- [ ] Chromium-like tab detection
+- [ ] GUI 
+  - [ ] Debugging
+  - [ ] Looking at data
+  - [ ] Graphs and trend lines
+- [ ] User Setting 
+  - [ ] Password
+- [ ] Automatic session starter
+- [ ] Automatic idle detection
+  - [ ] Make sure movies and videos aren't affected
+- [ ] Options for the user to create their own categories and types with their respective processes.
+- [ ] Options for the user to allocate time to what they want to work on
+- [ ] Web interaction to be able to read from scheduling websites like Shovel, Apple Calendar, or Google Calendar.
