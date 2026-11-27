@@ -13,6 +13,10 @@ There will be a minimalistic GUI with options for debugging and reading graphs o
 ### Tech stack
 Uses Google's Gson, a json file encoder and decoder
 
+### Data Flow Architecture
+
+![Data Flow Diagram](System-Diagram.jpg)
+
 ### How to run
 Simply run the .jar file under the releases tab in Github.
 

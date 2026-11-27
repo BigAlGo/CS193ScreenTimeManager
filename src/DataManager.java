@@ -19,6 +19,13 @@ public class DataManager {
     private Gson gson;
     private EncryptionType encrypter;
 
+    /**
+     * Makes sure the folder is created and
+     * initializes all required variables
+     *
+     * @param key The key used to encrypt the data files
+     * @throws IOException Can't throw
+     */
     public DataManager(String key) throws IOException {
         if ( getDataPath().getParent() != null) {
             Files.createDirectories(getDataPath().getParent());
@@ -29,17 +36,40 @@ public class DataManager {
         this.key = key;
     }
 
+    /// A Function to return a path object of where we store all files
     private Path getDataPath() {
         return Path.of("data");
     }
 
+    /**
+     * Adds an entry to fileName, or creates a new session if none exists yet
+     *
+     * @param fileName The name of a file to be added to
+     * @param entries An arbitrary number of entries to add
+     * @throws IOException Can't throw
+     */
     public void appendEntry(String fileName, TimeEntry... entries) throws IOException {
-        ScreenTimeSession currentSession = getSession(fileName);
-        currentSession.addEntry(entries);
-        setSession(fileName, currentSession);
+        ScreenTimeSession currentSession;
+        try {
+            currentSession = getSession(fileName);
+
+            currentSession.addEntry(entries);
+            setSession(fileName, currentSession);
+
+        } catch (IOException e) {
+            // if no file exists yet, create it
+            ScreenTimeSession tempSession = new ScreenTimeSession(entries);
+            setSession(fileName, tempSession);
+        }
     }
 
-    // Will make a new file if it doesn't exist or replace the file
+    /**
+     * Will make a new file if it doesn't exist or replace the file
+     *
+     * @param fileName What the file will be named, or replace
+     * @param session The session which stores the data
+     * @throws IOException
+     */
     public void setSession(String fileName, ScreenTimeSession session) throws IOException {
         Path fullPath = getDataPath().resolve(fileName);
 

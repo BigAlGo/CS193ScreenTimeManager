@@ -4,6 +4,13 @@ import java.util.ArrayList;
 
 public enum EntryCategory {
     Work, Class, Fun, Other;
+
+    /**
+     * Returns what category a type is in
+     *
+     * @param type the type to search for
+     * @return The category the type is in
+     */
     public static EntryCategory toCategory(EntryType type) {
         switch (type) {
             case Fun:
@@ -30,6 +37,12 @@ public enum EntryCategory {
         }
     }
 
+    /**
+     * Returns a list of all types in a category
+     *
+     * @param category the category to search for
+     * @return An ArrayList of all types
+     */
     public static ArrayList<EntryType> getTypesInCategory(EntryCategory category) {
         ArrayList<EntryType> matches = new ArrayList<>();
         for (EntryType type : EntryType.values()) {
