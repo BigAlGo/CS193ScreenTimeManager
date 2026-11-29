@@ -2,7 +2,7 @@
 
 This project will help people manage their screen time.
 
-Many students, especially people with ADHD (like me), have trouble keeping to a consistent schedule that works for them. This app solves that by allowing users to customize how this works for them, like constantly reminding them of what they should be doing, or just a tool to look back at their week and see how productive they were and they spent most of their time.
+Many students, especially people with ADHD (like me), have trouble keeping to a consistent schedule that works for them. This app solves that by allowing users to customize how this works for them, like constantly reminding them of what they should be doing, or just a tool to look back at their week and see how productive they were, and they spent most of their time.
 
 ### How it works
 
@@ -11,7 +11,8 @@ Every time that they sit down at their computer, the program will automatically 
 There will be a minimalistic GUI with options for debugging and reading graphs of what has been recorded by the software, including trend lines.
 
 ### Tech stack
-Uses Google's Gson, a json file encoder and decoder
+ - Google's Gson (`lib/gson-2.15.0.jar`), a json file encoder and decoder.
+ - Java Native Access (`lib/jna-5.19.1.jar` and `lib/jna-platform-5.9.0.jar`), Calls Windows APIs (`User32` and `Kernel32`) directly from Java for very quick for process detection.
 
 ### Data Flow Architecture
 
@@ -31,7 +32,7 @@ Simply run the .jar file under the releases tab in Github.
   - [ ] Debugging
   - [ ] Looking at data
   - [ ] Graphs and trend lines
-- [ ] User Setting 
+- [ ] User Settings
   - [ ] Password
 - [ ] Automatic session starter
 - [ ] Automatic idle detection
