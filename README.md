@@ -26,8 +26,8 @@ Simply run the .jar file under the releases tab in Github.
 - [X] Encryption of local data
   - [ ] ~~Full AES implementation~~
   - [X] Base 64 XOR encryption
-- [ ] Process detection
-- [ ] Chromium-like tab detection
+- [X] Process detection
+- [X] ~~Chromium-like~~ > All tab detection
 - [ ] GUI 
   - [ ] Debugging
   - [ ] Looking at data
