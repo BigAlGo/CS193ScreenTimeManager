@@ -44,7 +44,7 @@ public class ScreenTimeSession implements Iterable<TimeEntry> {
      * @param type The type to filter for
      * @return A new filtered screenTimeSession
      */
-    public ScreenTimeSession getAllEntriesOfType(EntryType type) {
+    public ScreenTimeSession getAllEntriesOfType(String type) {
         ScreenTimeSession typedData = new ScreenTimeSession();
         for (TimeEntry entry : data) {
             if (entry.getType() == type) {
@@ -61,10 +61,11 @@ public class ScreenTimeSession implements Iterable<TimeEntry> {
      * @param category The category to filter for
      * @return A new filtered screenTimeSession
      */
-    public ScreenTimeSession getAllEntriesOfCategory(EntryCategory category) {
+    public ScreenTimeSession getAllEntriesOfCategory(String category) {
         ScreenTimeSession categorizedData = new ScreenTimeSession();
         for (TimeEntry entry : data) {
-            if (EntryCategory.toCategory(entry.getType()) == category) {
+
+            if (entry.getType().equals(category)) {
                 categorizedData.addEntry(entry);
             }
         }
@@ -77,7 +78,7 @@ public class ScreenTimeSession implements Iterable<TimeEntry> {
      * @param type The category to filter for
      * @return The cumulative time of all entries of type
      */
-    public double getTimeInType(EntryType type) {
+    public double getTimeInType(String type) {
         ScreenTimeSession typedData = getAllEntriesOfType(type);
         double cumulativeTime = 0;
         for (TimeEntry entry : typedData) {
@@ -91,7 +92,7 @@ public class ScreenTimeSession implements Iterable<TimeEntry> {
      * @param category The category to filter for
      * @return The cumulative time of all entries of type
      */
-    public double getTimeInCategory(EntryCategory category) {
+    public double getTimeInCategory(String category) {
         ScreenTimeSession categorizedData = getAllEntriesOfCategory(category);
         double cumulativeTime = 0;
         for (TimeEntry entry : categorizedData) {

@@ -2,10 +2,10 @@ package storageTypes;
 
 // Class to store each individual time entry
 public class TimeEntry {
-    private EntryType type;
+    private String type;
     private double time;
 
-    public TimeEntry(EntryType type, double time) {
+    public TimeEntry(String type, double time) {
         this.type = type;
         this.time = time;
     }
@@ -14,7 +14,7 @@ public class TimeEntry {
         this(null, 0);
     }
 
-    public EntryType getType() {
+    public String getType() {
         return type;
     }
 
@@ -22,7 +22,7 @@ public class TimeEntry {
         return time;
     }
 
-    public void setType(EntryType type) {
+    public void setType(String type) {
         this.type = type;
     }
 

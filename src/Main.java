@@ -1,16 +1,18 @@
-import com.sun.jna.ptr.IntByReference;
-
-import java.io.IOException;
+import guiWindows.OpeningWindow;
+import managers.DataManager;
+import managers.GUIWindowManager;
 
 class Main {
     public static void main(String[] args) {
         try {
-            DataManager dataManager = new DataManager("PassW0rd #safe");
+            DataManager.INIT("PassW0rd #Safe");
 
-            System.out.println(ProcessManager.getProcessName());
-            System.out.println(ProcessManager.getWindowTitle());
+            OpeningWindow mainWindow = new OpeningWindow();
+
+            mainWindow.setVisible(true);
 
         } catch (Exception e) {
+            GUIWindowManager.unExpectedClose();
             throw new RuntimeException("You failed", e);
         }
     }
