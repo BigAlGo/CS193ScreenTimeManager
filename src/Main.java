@@ -1,3 +1,5 @@
+import java.time.LocalDate;
+
 import guiWindows.OpeningWindow;
 import managers.DataManager;
 import managers.GUIWindowManager;
@@ -10,7 +12,6 @@ class Main {
             OpeningWindow mainWindow = new OpeningWindow();
 
             mainWindow.setVisible(true);
-
         } catch (Exception e) {
             GUIWindowManager.unExpectedClose();
             throw new RuntimeException("You failed", e);

@@ -2,6 +2,8 @@ package storageTypes;
 
 // Class to store each individual time entry
 public class TimeEntry {
+    // Type stores [processName]|[windowTitle]
+    // i.e. chrome new tab chrome.exe|
     private String type;
     private double time;
 

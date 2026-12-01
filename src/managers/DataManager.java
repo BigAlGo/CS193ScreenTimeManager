@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.stream.Stream;
 
 public class DataManager {
     private static String key = null;
@@ -25,7 +26,6 @@ public class DataManager {
 
     /**
      * MUST be called before anything else
-     *
      * Makes sure the folder is created and
      * initializes all required variables
      *
@@ -33,6 +33,14 @@ public class DataManager {
      */
     public static void INIT(String tempKey) {
         dataPath = Path.of("data");
+        gson = new Gson();
+        encrypter = new XORCypherEncryption();
+        key = tempKey;
+
+        // Creates a config file if it doesn't exist yet
+        if (!Files.exists(dataPath.resolve("UserConfigs"))) {
+            saveProcessConfigs(new ProcessConfigurationStorage());
+        }
 
         try { // Annoying exception that I have to handle
             if (dataPath.getParent() != null) {
@@ -42,24 +50,15 @@ public class DataManager {
             throw new RuntimeException("Can't throw");
         }
 
-
-        gson = new Gson();
-        encrypter = new XORCypherEncryption();
-
-        key = tempKey;
     }
-
-    /// A Function to return a path object of where we store all files
-
 
     /**
      * Adds an entry to fileName, or creates a new session if none exists yet
      *
      * @param fileName The name of a file to be added to
      * @param entries An arbitrary number of entries to add
-     * @throws IOException Can't throw
      */
-    public static void appendEntry(String fileName, TimeEntry... entries) throws IOException {
+    public static void appendEntry(String fileName, TimeEntry... entries) {
         ScreenTimeSession currentSession;
         try {
             currentSession = getSession(fileName);
@@ -79,22 +78,33 @@ public class DataManager {
      *
      * @param fileName What the file will be named, or replace
      * @param session The session which stores the data
-     * @throws IOException
      */
-    public static void setSession(String fileName, ScreenTimeSession session) throws IOException {
+    public static void setSession(String fileName, ScreenTimeSession session) {
         Path fullPath = dataPath.resolve(fileName);
 
-        Files.deleteIfExists(fullPath);
+        try {
+            Files.deleteIfExists(fullPath);
 
-        // Makes a more convenient JSON file rather than just an arbitrarily formatted string
-        String plainTextJson = gson.toJson(session);
-        String cypherText = encrypter.encryptSting(plainTextJson, key);
+            // Makes a more convenient JSON file rather than just an arbitrarily formatted string
+            String plainTextJson = gson.toJson(session);
+            String cypherText = encrypter.encryptSting(plainTextJson, key);
 
-        // Creates file
-        Files.createFile(fullPath);
-        Files.writeString(fullPath, cypherText, StandardCharsets.UTF_8);
+            // Creates file
+            Files.createFile(fullPath);
+            Files.writeString(fullPath, cypherText, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            throw new RuntimeException("Can't throw");
+        }
     }
 
+
+    /**
+     * Gets a screenTimeSession object from the file system
+     *
+     * @param fileName the name of the file to pull from
+     * @return A screenTimeSession object from the file named fileName
+     * @throws IOException if fileName doesn't exist
+     */
     public static ScreenTimeSession getSession(String fileName) throws IOException {
 
         Path fullPath = dataPath.resolve(fileName);
@@ -111,7 +121,6 @@ public class DataManager {
 
         return gson.fromJson(plainText, ScreenTimeSession.class);
     }
-
 
     public static void appendProcessConfigs(ProcessConfiguration... newProcessConfigs) throws IOException {
         ProcessConfigurationStorage allConfigs = getAllProcessConfigs();
@@ -147,23 +156,34 @@ public class DataManager {
 
     }
     /**
-     *
-     * Saves the passed in process manager as a new file
+     * Saves the passed in ProcessConfigurationStorage as a new file
      */
 
-    public static void saveProcessConfigs(ProcessConfigurationStorage allProcessConfigs) throws IOException {
+    public static void saveProcessConfigs(ProcessConfigurationStorage allProcessConfigs) {
         Path fullPath = dataPath.resolve("UserConfigs");
 
-        Files.deleteIfExists(fullPath);
+        try {
+            Files.deleteIfExists(fullPath);
 
-        // Makes a more convenient JSON file rather than just an arbitrarily formatted string
-        String plainTextJson = gson.toJson(allProcessConfigs);
-        String cypherText = encrypter.encryptSting(plainTextJson, key);
+            // Makes a more convenient JSON file rather than just an arbitrarily formatted string
+            String plainTextJson = gson.toJson(allProcessConfigs);
+            String cypherText = encrypter.encryptSting(plainTextJson, key);
 
-        // Creates file
-        Files.createFile(fullPath);
-        Files.writeString(fullPath, cypherText, StandardCharsets.UTF_8);
+            // Creates file
+            Files.createFile(fullPath);
+            Files.writeString(fullPath, cypherText, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new RuntimeException("Can't throw");
+        }
+    }
 
+    /// Gets number of files in dataPath minus the config file
+    public static int getNumberOfSessions() {
+        try (Stream<Path> entries = Files.list(dataPath)) {
+            return (int) entries.filter(Files::isRegularFile).count() - 1/*For the config file*/;
+        } catch (IOException e) {
+            throw new RuntimeException("Can't Throw");
+        }
     }
 
 }

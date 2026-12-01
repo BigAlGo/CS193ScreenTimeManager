@@ -1,27 +1,27 @@
 package storageTypes;
 
 public class ProcessConfiguration {
-    private String windowName;
-    private String processTitle;
+    private String windowTitle;
+    private String processName;
     private String type;
     private String category;
 
     /// Pass in null for any
-    public ProcessConfiguration(String windowName, String processTitle, String type, String category) {
-        this.windowName = windowName;
-        this.processTitle = processTitle;
+    public ProcessConfiguration(String windowTitle, String processName, String type, String category) {
+        this.windowTitle = windowTitle;
+        this.processName = processName;
         this.type = type;
         this.category = category;
-        if (processTitle == null || type == null) {
+        if (processName == null || type == null) {
             throw new IllegalArgumentException("Must pass in a type and processTitle ");
         }
     }
 
 
-    public boolean doesWindowNameExist() {
-        return windowName != null;
+    public boolean doesWindowTitleExist() {
+        return windowTitle != null;
     }
-    public boolean doesProcessTitleExist() {
+    public boolean doesProcessNameExist() {
         return true;
     }
     public boolean doesTypeExist() {
@@ -33,11 +33,11 @@ public class ProcessConfiguration {
 
 
     // Typical getter and setter methods below
-    public String getProcessTitle() {
-        return processTitle;
+    public String getProcessName() {
+        return processName;
     }
-    public String getWindowName() {
-        return windowName;
+    public String getWindowTitle() {
+        return windowTitle;
     }
     public String getType() {
         return type;
@@ -45,11 +45,11 @@ public class ProcessConfiguration {
     public String getCategory() {
         return category;
     }
-    public void setProcessTitle(String processTitle) {
-        this.processTitle = processTitle;
+    public void setProcessName(String processName) {
+        this.processName = processName;
     }
-    public void setWindowName(String windowName) {
-        this.windowName = windowName;
+    public void setWindowTitle(String windowTitle) {
+        this.windowTitle = windowTitle;
     }
     public void setType(String type) {
         this.type = type;
@@ -61,7 +61,7 @@ public class ProcessConfiguration {
     /// Formats each data point with 10 spaces
     @Override
     public String toString() {
-        return String.format("%-10s | %-10s | %-10s | %-10s", windowName, processTitle, type, category);
+        return String.format("%-10s | %-10s | %-10s | %-10s", windowTitle, processName, type, category);
     }
 
 }

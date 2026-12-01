@@ -1,6 +1,10 @@
 package managers;
 
+import java.time.LocalDate;
+
 import javax.swing.JLabel;
+
+import workerThreads.ProcessDetectorThread;
 
 /**
  * A class to work as a bridge between the GUI Window manager and Data Manager
@@ -8,6 +12,8 @@ import javax.swing.JLabel;
  * and this will call Data Manager functions
  */
 public class GUILogicManager {
+
+    private static ProcessDetectorThread pdThread = null;
 
     /**
      * Main new config function
@@ -28,8 +34,31 @@ public class GUILogicManager {
         }
     }
 
-    public static void createProcessTrackingThread(JLabel dataLabel) {
+    /**
+     * Creates a new process detector thread and starts it
+     *
+     * @param dataLabel a label to report telemetry
+     * @throws RuntimeException if you didn't stop the last thread yet;
+     */
+    public static void createProcessDetectorThread(JLabel dataLabel) {
 
+        LocalDate today = LocalDate.now(); // system default time zone
+        String formatDate = today.getMonthValue() + "-" + today.getDayOfMonth() + "-" + today.getYear();
+        String fileName = formatDate + "S#" + DataManager.getNumberOfSessions();
+
+        if (pdThread == null) {
+            pdThread = new ProcessDetectorThread(dataLabel, fileName);
+            pdThread.start();
+        } else {
+            throw new RuntimeException("Process detector thread already running");
+        }
+    }
+
+    public static void stopProcessTrackingThread() {
+        if (pdThread != null) {
+            pdThread.stop();
+            pdThread = null;
+        }
     }
 
 }

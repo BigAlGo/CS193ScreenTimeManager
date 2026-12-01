@@ -5,20 +5,19 @@ import java.awt.*;
 import java.io.IOException;
 
 import managers.DataManager;
+import managers.GUIWindowManager;
 import storageTypes.ProcessConfiguration;
 import storageTypes.ProcessConfigurationStorage;
 
 public class ConfigWindow extends JDialog {
 
     public ConfigWindow(JFrame parent) {
-        // 'true' makes it modal (blocks interaction with MainWindow until closed)
         super(parent, "Configurations\nImagine being able to change this", true);
         setSize(350, 450);
         setLocationRelativeTo(parent); // Centers over MainWindow
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
-        // Placeholder as I am out of time
-        add(new JLabel("Imagine being able to change this", SwingConstants.CENTER));
+        add(new JLabel("Imagine being able to change these below", SwingConstants.CENTER), BorderLayout.NORTH);
 
         JPanel listPanel = new JPanel();
         listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
@@ -37,6 +36,13 @@ public class ConfigWindow extends JDialog {
             listPanel.add(rowLabel);
         }
 
-        add(listPanel);
+        add(new JScrollPane(listPanel), BorderLayout.CENTER);
+
+        // Adding a button to save the config
+        JButton saveButton = new JButton("Save");
+        saveButton.addActionListener(e -> {
+            GUIWindowManager.saveConfigWindow();
+        });
+        add((saveButton), BorderLayout.SOUTH);
     }
 }
