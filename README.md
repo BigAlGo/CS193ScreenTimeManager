@@ -26,8 +26,9 @@ Navigate to the main folder which contains src, lib, readme, run, and system dia
 
 run ```run.bat```
 
-To read the outputs, you can go to the ```data``` folder and decode the file with "PassW0rd #Safe" base 64 encryption
+To read the outputs, you can go to the ```data``` folder and decode the file with "PassW0rd #Safe" XOR after base 64 encryption
 
+[Decoder Website](https://gchq.github.io/CyberChef/#recipe=From_Base64('A-Za-z0-9%2B/%3D',false,false)XOR(%7B'option':'UTF8','string':'PassW0rd%20%23Safe'%7D,'Standard',false)&input=SzBNWEVpTlJVRjU3V0hFVkh4VTFRMGxSUFZFRUJRNUdLd1FhTmpNVEZoWTVFQ1lOVFVaekxBY0xNUVlXQVhVY1VCQkpUalpEWEZWK1VRNHVleElCRUVGUkp6VVBDRFZEU1VONUFBOD0&ieol=CRLF&oeol=VT)
 ### RoadMap
 - [X] JSON storage of data
 - [X] Encryption of local data

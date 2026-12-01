@@ -3,6 +3,7 @@ package storageTypes;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.Objects;
 
 // Stores many different time entries with some helper functions
 public class ScreenTimeSession implements Iterable<TimeEntry> {
@@ -37,6 +38,11 @@ public class ScreenTimeSession implements Iterable<TimeEntry> {
         data.addAll(Arrays.asList(entries));
     }
 
+    /// Returns a clone of data
+    public ArrayList<TimeEntry> getData() {
+        return new ArrayList<>(data);
+    }
+
     /**
      * Returns a new screenTimeSession object by only including all
      * the objects of a certain type
@@ -47,7 +53,7 @@ public class ScreenTimeSession implements Iterable<TimeEntry> {
     public ScreenTimeSession getAllEntriesOfType(String type) {
         ScreenTimeSession typedData = new ScreenTimeSession();
         for (TimeEntry entry : data) {
-            if (entry.getType() == type) {
+            if (Objects.equals(entry.getType(), type)) {
                 typedData.addEntry(entry);
             }
         }

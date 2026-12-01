@@ -13,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.io.IOException;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.stream.Stream;
 
@@ -63,7 +62,18 @@ public class DataManager {
         try {
             currentSession = getSession(fileName);
 
-            currentSession.addEntry(entries);
+            boolean sizeOne = entries.length == 1;
+
+            ArrayList<TimeEntry> sessionData = currentSession.getData();
+            boolean hasLast = !sessionData.isEmpty();
+            String lastOldType = hasLast ? sessionData.getLast().getType() : null;
+
+
+            if (sizeOne && hasLast && lastOldType.equals(entries[0].getType())) {
+                currentSession.getData().getLast().addTime(entries[0].getTime());
+            } else {
+                currentSession.addEntry(entries);
+            }
             setSession(fileName, currentSession);
 
         } catch (IOException e) {

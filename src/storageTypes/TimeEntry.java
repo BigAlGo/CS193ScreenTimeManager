@@ -39,7 +39,7 @@ public class TimeEntry {
     @Override
     public String toString() {
         return "Entry of type: \"" + type +
-                "\" and of time: " + time + " Units";
+                "\" and of time: " + time + " Seconds";
     }
 
 }

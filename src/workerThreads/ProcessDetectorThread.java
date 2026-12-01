@@ -17,6 +17,7 @@ public class ProcessDetectorThread implements Runnable {
     private double timeOnTask = 0;
     private String lastProcessName = null;
     private String lastWindowTitle = null;
+    TimeEntry entry = null;
 
     public ProcessDetectorThread(JLabel dataLabel, String fileName) {
         this.dataLabel = dataLabel;
@@ -47,31 +48,33 @@ public class ProcessDetectorThread implements Runnable {
             String pName = ProcessManager.getProcessName();
             String wTitle = ProcessManager.getWindowTitle();
 
-
             // if been on this task for longer than 30 sec, make a new
             // time entry down to a tenth of a second
             // else do nothing
             if (pName.equals(lastProcessName) && wTitle.equals(lastWindowTitle)) {
+
                 // round to tenth of a second
                 double thisTimeOnTask = Math.round((System.nanoTime() - lastTimeNanos) / 100_000_000.0) / 10.0;
                 if (thisTimeOnTask > 0.5) {
                     timeOnTask += thisTimeOnTask;
                 }
 
-                TimeEntry entry = new TimeEntry(pName + "|" + wTitle, timeOnTask);
+                entry = new TimeEntry(pName + "|" + wTitle, timeOnTask);
                 // The HTML makes the text wrap
-                dataLabel.setText("<html> Unwritten: " + entry + "</html>");
-
-            } else if (timeOnTask > 30) {
-                TimeEntry entry = new TimeEntry(pName + "|" + wTitle, timeOnTask);
+                if (timeOnTask > 30) {
+                    dataLabel.setText("<html>" + entry + "</html");
+                } else {
+                    dataLabel.setText("<html>Unwritten: " + entry + "</html");
+                    DataManager.appendEntry(fileName, entry);
+                }
+            } else {
+                entry = new TimeEntry(pName + "|" + wTitle, timeOnTask);
                 DataManager.appendEntry(fileName, entry);
+                dataLabel.setText("<html>Saved: " + entry + "</html>");
                 timeOnTask = 0;
-                // The HTML makes the text wrap
-                dataLabel.setText("<html>" + entry + "</html>");
             }
 
             if (stopEarly) {
-                TimeEntry entry = new TimeEntry(pName + "|" + wTitle, timeOnTask);
                 DataManager.appendEntry(fileName, entry);
                 return;
             }
