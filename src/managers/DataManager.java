@@ -51,6 +51,17 @@ public class DataManager {
     }
 
     /**
+     * Says if the session exists
+     *
+     * @param fileName The name of a file to check
+     * @return true if session exists
+     */
+    public static boolean sessionExists(String fileName) {
+        return Files.exists(dataPath.resolve(fileName));
+    }
+
+
+    /**
      * Adds an entry to fileName, or creates a new session if none exists yet
      *
      * @param fileName The name of a file to be added to
@@ -58,28 +69,33 @@ public class DataManager {
      */
     public static void appendEntry(String fileName, TimeEntry... entries) {
         ScreenTimeSession currentSession;
+        int firstToProcess;
         try {
-            currentSession = getSession(fileName);
-
-            boolean sizeOne = entries.length == 1;
-
-            ArrayList<TimeEntry> sessionData = currentSession.getData();
-            boolean hasLast = !sessionData.isEmpty();
-            String lastOldType = hasLast ? sessionData.getLast().getType() : null;
-
-
-            if (sizeOne && hasLast && lastOldType.equals(entries[0].getType())) {
-                currentSession.getData().getLast().addTime(entries[0].getTime());
+            if (sessionExists(fileName)) {
+                currentSession = getSession(fileName);
+                firstToProcess = 0;
             } else {
-                currentSession.addEntry(entries);
+                // if no file exists yet, create it and add rest later
+                currentSession = new ScreenTimeSession(entries[0]);
+                firstToProcess = 1;
             }
-            setSession(fileName, currentSession);
 
+            ArrayList<TimeEntry> data = currentSession.getData();
+            for (int i = firstToProcess; i < entries.length; i++) {
+                TimeEntry incoming = entries[i];
+                TimeEntry last = data.isEmpty() ? null : data.getLast();
+
+                if (last != null && last.getType().equals(incoming.getType())) {
+                    last.addTime(incoming.getTime());
+                } else {
+                    currentSession.addEntry(incoming);
+                }
+            }
         } catch (IOException e) {
-            // if no file exists yet, create it
-            ScreenTimeSession tempSession = new ScreenTimeSession(entries);
-            setSession(fileName, tempSession);
+            throw new RuntimeException("Can't throw");
         }
+
+        setSession(fileName, currentSession);
     }
 
     /**

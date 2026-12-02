@@ -36,7 +36,8 @@ public class GUIWindowManager {
      * Resolves anything necessary on a crash or manual close
      */
     public static void unExpectedClose() {
-
+        mainWindow.dispose();
+        configWindow.dispose();
     }
 
 

@@ -21,7 +21,7 @@ public class ProcessConfigurationStorage {
             entryTypes.add(newConfig.getType());
         }
         if (newConfig.getCategory() != null && !entryCategories.contains(newConfig.getCategory())) {
-            entryTypes.add(newConfig.getType());
+            entryTypes.add(newConfig.getCategory());
         }
         if (!allConfigs.contains(newConfig)) {
             allConfigs.add(newConfig);

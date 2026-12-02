@@ -9,9 +9,8 @@ class Main {
         try {
             DataManager.INIT("PassW0rd #Safe");
 
-            OpeningWindow mainWindow = new OpeningWindow();
+            GUIWindowManager.createMainWindow();
 
-            mainWindow.setVisible(true);
         } catch (Exception e) {
             GUIWindowManager.unExpectedClose();
             throw new RuntimeException("You failed", e);

@@ -8,6 +8,9 @@ import storageTypes.TimeEntry;
 
 public class ProcessDetectorThread implements Runnable {
 
+    private static final long millisInterval = 5000;
+    private static final double minTaskSec = 30;
+
     private volatile boolean isRunning;
     private Thread thread;
     private JLabel dataLabel;
@@ -15,9 +18,9 @@ public class ProcessDetectorThread implements Runnable {
 
     private long lastTimeNanos = 0;
     private double timeOnTask = 0;
+    private double unsavedTime = 0;
     private String lastProcessName = null;
     private String lastWindowTitle = null;
-    TimeEntry entry = null;
 
     public ProcessDetectorThread(JLabel dataLabel, String fileName) {
         this.dataLabel = dataLabel;
@@ -34,62 +37,90 @@ public class ProcessDetectorThread implements Runnable {
         thread.start();
     }
 
-    // For saving while in the waiting period, see line 73 and 85
     @Override
     public void run() {
         run(false);
     }
 
     public void run(boolean stopEarly) {
-        if (!stopEarly) {
-            lastTimeNanos = System.nanoTime();
+        if (stopEarly) {
+            if (lastProcessName == null) {
+                return; // never started, nothing to flush
+            }
+            // Credit the partial interval to the last task we actually saw
+            countTime(takeElapsed());
+            return;
         }
+
+        lastProcessName = ProcessManager.getProcessName();
+        lastWindowTitle = ProcessManager.getWindowTitle();
+        timeOnTask = 0;
+        unsavedTime = 0;
+        lastTimeNanos = System.nanoTime();
+
         while (isRunning) {
+            try {
+                Thread.sleep(millisInterval);
+            } catch (InterruptedException e) {
+                break; // goes to below to recall
+            }
+
             String pName = ProcessManager.getProcessName();
             String wTitle = ProcessManager.getWindowTitle();
+            double delta = takeElapsed();
 
-            // if been on this task for longer than 30 sec, make a new
-            // time entry down to a tenth of a second
-            // else do nothing
             if (pName.equals(lastProcessName) && wTitle.equals(lastWindowTitle)) {
-
-                // round to tenth of a second
-                double thisTimeOnTask = Math.round((System.nanoTime() - lastTimeNanos) / 100_000_000.0) / 10.0;
-                if (thisTimeOnTask > 0.5) {
-                    timeOnTask += thisTimeOnTask;
-                }
-
-                entry = new TimeEntry(pName + "|" + wTitle, timeOnTask);
-                // The HTML makes the text wrap
-                if (timeOnTask > 30) {
-                    dataLabel.setText("<html>" + entry + "</html");
-                } else {
-                    dataLabel.setText("<html>Unwritten: " + entry + "</html");
-                    DataManager.appendEntry(fileName, entry);
-                }
+                countTime(delta);
             } else {
-                entry = new TimeEntry(pName + "|" + wTitle, timeOnTask);
-                DataManager.appendEntry(fileName, entry);
-                dataLabel.setText("<html>Saved: " + entry + "</html>");
+                // Task changed: report on the one that just ended, then start fresh
+                TimeEntry finished = new TimeEntry(lastProcessName + "|" + lastWindowTitle, timeOnTask);
+                String status = timeOnTask > minTaskSec ? "Saved: " : "Discarded (under 30s): ";
+                setLabel(status + finished);
+
                 timeOnTask = 0;
-            }
-
-            if (stopEarly) {
-                DataManager.appendEntry(fileName, entry);
-                return;
-            }
-            lastProcessName = pName;
-            lastWindowTitle = wTitle;
-
-            lastTimeNanos = System.nanoTime();
-            try {
-                Thread.sleep(5000);
-            } catch (InterruptedException e) {
-                run(true);
-                Thread.currentThread().interrupt();
-                break;
+                unsavedTime = 0;
+                lastProcessName = pName;
+                lastWindowTitle = wTitle;
             }
         }
+
+        run(true); // interrupted or stopped: save the partial interval
+    }
+
+    /**
+     *  Seconds since the last call, rounded to a tenth.
+     */
+    private double takeElapsed() {
+        long now = System.nanoTime();
+        double seconds = Math.round((now - lastTimeNanos) / 100_000_000.0) / 10.0;
+        lastTimeNanos = now;
+        return seconds;
+    }
+
+    /**
+     * Adds delta seconds to the current task, writing to disk once past the threshold.
+     */
+    private void countTime(double delta) {
+        String task = lastProcessName + "|" + lastWindowTitle;
+        timeOnTask += delta;
+
+        if (timeOnTask > minTaskSec) {
+            // Writes the held-back backlog plus this delta exactly once
+            save(new TimeEntry(task, unsavedTime + delta));
+            unsavedTime = 0;
+            setLabel(new TimeEntry(task, timeOnTask).toString());
+        } else {
+            unsavedTime += delta;
+            setLabel("Unwritten: " + new TimeEntry(task, timeOnTask));
+        }
+    }
+
+    private void save(TimeEntry entry) {
+        DataManager.appendEntry(fileName, entry);
+    }
+
+    private void setLabel(String text) {
+        dataLabel.setText("<html>" + text + "</html>");
     }
 
     public boolean isRunning() {
@@ -102,5 +133,4 @@ public class ProcessDetectorThread implements Runnable {
             thread.interrupt();
         }
     }
-
 }
