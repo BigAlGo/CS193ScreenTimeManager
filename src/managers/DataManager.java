@@ -36,19 +36,18 @@ public class DataManager {
         encrypter = new XORCypherEncryption();
         key = tempKey;
 
+        try { // Annoying exception that I have to handle
+            if (!Files.exists(dataPath)) {
+                Files.createDirectories(dataPath);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Can't throw", e);
+        }
+
         // Creates a config file if it doesn't exist yet
         if (!Files.exists(dataPath.resolve("UserConfigs"))) {
             saveProcessConfigs(new ProcessConfigurationStorage());
         }
-
-        try { // Annoying exception that I have to handle
-            if (dataPath.getParent() != null) {
-                Files.createDirectories(dataPath.getParent());
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("Can't throw");
-        }
-
     }
 
     /**
@@ -183,7 +182,7 @@ public class DataManager {
             Files.createFile(fullPath);
             Files.writeString(fullPath, cypherText, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new RuntimeException("Can't throw");
+            throw new RuntimeException("Can't throw", e);
         }
     }
 
